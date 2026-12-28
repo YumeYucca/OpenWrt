@@ -72,7 +72,7 @@ def publish(request):
     retired = request['retire']
     if retired:
         catalog = json.loads(gh('api', '-H', 'Accept: application/vnd.github.raw+json',
-                                'repos/YumeYucca/download/contents/catalogs/openwrt-nightly.json?ref=main'))
+                                'repos/YumeYucca/Download/contents/catalogs/openwrt-nightly.json?ref=main'))
         protected = set(expected)
         for group in (catalog, catalog.get('common', {})):
             protected.update(a['href'].rsplit('/', 1)[1] for a in group.get('assets', {}).values())
