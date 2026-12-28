@@ -82,4 +82,12 @@ def publish(request):
 
 
 if __name__ == '__main__':
-    publish(json.loads(Path('nightly.json').read_text()))
+    request = json.loads(Path('nightly.json').read_text())
+    if request.get('verify_only'):
+        catalog = json.loads(gh('api', '-H', 'Accept: application/vnd.github.raw+json',
+                                'repos/YumeYucca/Download/contents/catalogs/openwrt-nightly.json?ref=main'))
+        expected = {a['href'].rsplit('/', 1)[1]: a['sha256'] for group in (catalog, catalog.get('common', {}))
+                    for a in group.get('assets', {}).values()}
+        verify(assets(), expected)
+    else:
+        publish(request)

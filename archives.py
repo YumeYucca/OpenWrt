@@ -118,11 +118,11 @@ def retire(files):
 
 
 if __name__ == '__main__':
-    if os.environ['GITHUB_EVENT_NAME'] == 'workflow_dispatch':
+    request = (json.loads(Path('archives.json').read_text())
+               if os.environ['GITHUB_EVENT_NAME'] == 'push' else {'verify_only': True})
+    if request.get('verify_only'):
         verify(assets(TAG), live_files())
+    elif 'retire' in request:
+        retire(request['retire'])
     else:
-        request = json.loads(Path('archives.json').read_text())
-        if 'retire' in request:
-            retire(request['retire'])
-        else:
-            publish(request)
+        publish(request)

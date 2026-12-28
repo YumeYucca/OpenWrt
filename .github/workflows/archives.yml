@@ -1,7 +1,7 @@
 name: OpenWrt downloads
 on:
   push:
-    branches: [main]
+    branches: [ci/archives]
     paths: [archives.json]
   workflow_dispatch:
 permissions:
@@ -12,7 +12,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   publish:
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/ci/archives' || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')
     runs-on: ubuntu-latest
     timeout-minutes: 40
     env:
