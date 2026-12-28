@@ -1,0 +1,31 @@
+name: Publish signed feed
+on:
+  push:
+    branches: [main]
+    paths: [nightly.json]
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: read
+concurrency:
+  group: nightly-feed
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - name: Verify signed feed artifact and publish versioned assets
+        if: github.event_name == 'push'
+        run: python3 publish.py
+      - name: Check access to the current signed feed without publishing
+        if: github.event_name == 'workflow_dispatch'
+        run: |
+          id=$(gh api repos/YumeYucca/YumeBox/actions/artifacts?name=openwrt-feed --jq '.artifacts | map(select(.expired == false))[0].id')
+          gh api "repos/YumeYucca/YumeBox/actions/artifacts/$id/zip" | sha256sum
