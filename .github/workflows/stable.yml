@@ -1,0 +1,23 @@
+name: Signed stable OpenWrt feed
+on:
+  push:
+    branches: [ci/stable]
+    paths: [stable.json]
+permissions:
+  contents: write
+  actions: read
+concurrency:
+  group: stable-feed
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - name: Publish the signed opkg and apk feed
+        run: python3 stable.py
