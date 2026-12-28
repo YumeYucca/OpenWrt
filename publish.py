@@ -17,11 +17,11 @@ def gh(*args):
     return subprocess.check_output(['gh', *args])
 
 
-def assets():
-    path = f'repos/{DESTINATION}/releases/tags/{TAG}'
+def assets(tag=TAG):
+    path = f'repos/{DESTINATION}/releases/tags/{tag}'
     release = json.loads(gh('api', path))
-    if not release['prerelease'] or release['draft']:
-        raise ValueError('Expected the public Nightly release')
+    if release['tag_name'] != tag or release['draft'] or (tag in ('nightly', TAG) and not release['prerelease']):
+        raise ValueError('Unexpected feed release')
     path = f"repos/{DESTINATION}/releases/{release['id']}/assets?per_page=100"
     pages = json.loads(gh('api', '--paginate', '--slurp', path))
     return {a['name']: a for page in pages for a in page}
