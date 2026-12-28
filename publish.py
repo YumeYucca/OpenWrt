@@ -9,7 +9,7 @@ import zipfile
 
 
 SOURCE = 'YumeYucca/YumeBox'
-DESTINATION = 'YumeYucca/YumeBox-OpenWrt'
+DESTINATION = 'YumeYucca/OpenWrt'
 TAG = 'pre-release'
 
 
