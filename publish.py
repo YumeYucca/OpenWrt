@@ -10,7 +10,7 @@ import zipfile
 
 SOURCE = 'YumeYucca/YumeBox'
 DESTINATION = 'YumeYucca/OpenWrt'
-TAG = 'pre-release'
+TAG = 'nightly'
 
 
 def gh(*args):
